@@ -1,0 +1,18 @@
+{
+  "name": "informationlibrariessystem",
+  "version": "1.0.0",
+  "description": "Курсовий проєкт для університету",
+  "homepage": "https://github.com/milizaro/InformationLibrariesSystem#readme",
+  "bugs": {
+    "url": "https://github.com/milizaro/InformationLibrariesSystem/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/milizaro/InformationLibrariesSystem.git"
+  },
+  "type": "commonjs",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
