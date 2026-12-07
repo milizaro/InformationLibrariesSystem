@@ -1,42 +1,44 @@
-<!DOCTYPE html>
-<html lang="uk">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Інформаційна система бібліотек</title>
-    <link rel="stylesheet" href="./css/styles.css" />
-    <link rel="stylesheet" href="./css/styles_screen_sizes.css" />
+import { useState } from 'react'
+import './css/styles.css'
+import './css/styles_screen_sizes.css'
+import './App.css'
 
-  </head>
-  <body>
-    <header>
+function App() {
+  const [count, setCount] = useState(0)
+  const [isDarkTheme, setIsDarkTheme] = useState(false)
+
+  return (
+    <>
+      <header>
       <h1>Інформаційна система бібліотек</h1>
-      <button class="theme-toggle" type="button" aria-pressed="false">Темна тема</button>
+      <button className="theme-toggle" type="button" aria-pressed="false" onClick={() => setIsDarkTheme(!isDarkTheme)}>
+        {isDarkTheme ? "Світла тема" : "Темна тема"}
+      </button>
     </header>
 
-    <section class="search-section" aria-labelledby="search-title">
+    <section className="search-section" aria-labelledby="search-title">
       <h2 id="search-title">Пошук літератури</h2>
       <input type="search" id="detailed-search" name="query" placeholder="Введіть ключові слова для пошуку" />
-      <details class="advanced-filter">
+      <details className="advanced-filter">
       <summary>Детальний пошук</summary>
 
-        <label for="title">Назва</label>
+        <label htmlFor="title">Назва</label>
         <input type="search" id="title" name="title" placeholder="Введіть назву" />
 
-        <label for="author">Автор</label>
+        <label htmlFor="author">Автор</label>
         <input type="search" id="author" name="author" placeholder="Введіть автора" />
 
         <fieldset>
           <legend>Рік публікації</legend>
-          <label for="year-from">Від</label>
+          <label htmlFor="year-from">Від</label>
           <input type="number" id="year-from" name="yearFrom" min="0" step="1" placeholder="1900" />
 
-          <label for="year-to">До</label>
+          <label htmlFor="year-to">До</label>
           <input type="number" id="year-to" name="yearTo" min="0" step="1" placeholder="2026" />
         </fieldset>
 
         <div>
-                <label for="category">Категорія</label>
+                <label htmlFor="category">Категорія</label>
                 <select id="category">
                     <option value="">Усі категорії</option>
                     <option value="education">Освіта</option>
@@ -53,32 +55,28 @@
     </section>
 
     <main>
-      <div class = "container">
-        <div class="card">
+      <div className = "container">
+        <div className="card">
           <h2>Про систему</h2>
           <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
         </div>
-        <div class="card">
+        <div className="card">
           <h2>Про систему</h2>
           <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
         </div>
-        <div class="card">
+        <div className="card">
           <h2>Про систему</h2>
           <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
         </div>
-        <div class="card">
+        <div className="card">
           <h2>Про систему</h2>
           <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
         </div>
-        <div class="card">
+        <div className="card">
           <h2>Про систему</h2>
           <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
         </div>
-        <div class="card">
-          <h2>Про систему</h2>
-          <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
-        </div>
-        <div class="card">
+        <div className="card">
           <h2>Автор</h2>
           <p>Ім'я автора: Іван Іваненко</p>
           <p>Контактна інформація:</p>    
@@ -88,8 +86,8 @@
     <footer>
     <p>&copy; 2026 Курсовий проєкт Інформаційна система бібліотек. Всі права захищені.</p>
   </footer>
-  <script src="script.js" defer></script>
-  </body>
-  
-  
-</html>
+    </>
+  )
+}
+
+export default App
