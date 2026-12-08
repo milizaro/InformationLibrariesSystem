@@ -63,6 +63,27 @@ header {
     box-shadow: 0 2px 6px #0000001a;
 }
 
+.brand {
+    color: #ffffff;
+}
+
+header nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+header nav a {
+    padding: 8px 10px;
+    border-radius: 5px;
+    color: #ffffff;
+}
+
+header nav a:hover,
+header nav a:focus-visible {
+    background: #ffffff26;
+}
+
 header a {
     color: inherit;
     text-decoration: none;
@@ -277,6 +298,60 @@ button {
     color: #ffffff;
     cursor: pointer;
     font: inherit;
+}
+
+button:hover,
+button:focus-visible {
+    background: #15568e;
+}
+
+button:active {
+    background: #0f3f69;
+    transform: translateY(1px);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.clear-button,
+.theme-toggle {
+    margin-top: 12px;
+}
+
+.literature-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.literature-card:hover,
+.literature-card:focus-within {
+    border: 1px solid var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px #00000026;
+}
+
+.literature-link {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.literature-link h2 {
+    color: var(--accent);
+}
+
+.status-message {
+    margin: 24px 0 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.status-message.error {
+    border-color: #d45a5a;
+    color: #b42323;
 }
 
 .cancel {

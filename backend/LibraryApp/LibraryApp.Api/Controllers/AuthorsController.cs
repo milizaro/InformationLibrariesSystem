@@ -1,0 +1,58 @@
+using LibraryApp.Api.Data;
+using LibraryApp.Api.DTOs;
+using LibraryApp.Api.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace LibraryApp.Api.Controllers;
+
+[ApiController, Authorize]
+[Route("api/authors")]
+public class AuthorsController(LibraryDbContext db) : ControllerBase
+{
+    private static string FullName(Author a) => string.Join(" ", new[] { a.FirstName, a.MiddleName, a.LastName }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    private static AuthorDto ToDto(Author a) => new(a.FirstName, a.LastName, a.MiddleName);
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<AuthorDto>>> GetAll() =>
+        Ok((await db.Authors.AsNoTracking().ToListAsync()).Select(ToDto));
+
+    [HttpGet("{fullName}")]
+    public async Task<ActionResult<AuthorDto>> Get(string fullName)
+    {
+        var a = await db.Authors.AsNoTracking().FirstOrDefaultAsync(x =>
+            (x.FirstName + " " + (x.MiddleName == null ? "" : x.MiddleName + " ") + x.LastName) == fullName);
+        return a is null ? NotFound() : Ok(ToDto(a));
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<AuthorDto>> Create(AuthorRequest request)
+    {
+        var a = new Author { FirstName = request.FirstName.Trim(), LastName = request.LastName.Trim(), MiddleName = request.MiddleName?.Trim() };
+        if (await db.Authors.AnyAsync(x => x.FirstName == a.FirstName && x.LastName == a.LastName && x.MiddleName == a.MiddleName))
+            return Conflict("Такий автор вже існує.");
+        db.Authors.Add(a); await db.SaveChangesAsync();
+        return CreatedAtAction(nameof(Get), new { fullName = FullName(a) }, ToDto(a));
+    }
+
+    [HttpPut("{fullName}")]
+    public async Task<IActionResult> Update(string fullName, AuthorRequest request)
+    {
+        var a = await db.Authors.FirstOrDefaultAsync(x =>
+            (x.FirstName + " " + (x.MiddleName == null ? "" : x.MiddleName + " ") + x.LastName) == fullName);
+        if (a is null) return NotFound();
+        a.FirstName = request.FirstName.Trim(); a.LastName = request.LastName.Trim(); a.MiddleName = request.MiddleName?.Trim();
+        await db.SaveChangesAsync(); return NoContent();
+    }
+
+    [HttpDelete("{fullName}")]
+    public async Task<IActionResult> Delete(string fullName)
+    {
+        var a = await db.Authors.FirstOrDefaultAsync(x =>
+            (x.FirstName + " " + (x.MiddleName == null ? "" : x.MiddleName + " ") + x.LastName) == fullName);
+        if (a is null) return NotFound();
+        if (await db.Literature.AnyAsync(x => x.AuthorId == a.AuthorId)) return Conflict("Спочатку змініть автора пов'язаних книг.");
+        db.Authors.Remove(a); await db.SaveChangesAsync(); return NoContent();
+    }
+}

@@ -15,6 +15,16 @@
         font-size: 22px;
     }
 
+    header {
+        flex-wrap: wrap;
+    }
+
+    header nav {
+        order: 3;
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
     .container {
         gap: 16px;
         padding: 16px 0;

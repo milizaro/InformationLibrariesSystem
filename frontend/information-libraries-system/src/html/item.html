@@ -4,13 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Деталі елемента — Інформаційна бібліотека</title>
-  <link rel="stylesheet" href="./css/styles.css" />
-  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/styles_screen_sizes.css" />
 </head>
 <body>
   <header>
-      <a href="index.html"><h1>Інформаційна система бібліотек</h1></a>
-        <button class="theme-toggle" type="button" aria-pressed="false">Темна тема</button>
+      <a class="brand" href="/"><h1>Інформаційна система бібліотек</h1></a>
+      <nav aria-label="Головна навігація">
+        <a href="/">Головна</a>
+        <a href="./about_project.html">Про проєкт</a>
+        <a href="./contacts.html">Контакти</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-pressed="false">Темна тема</button>
   </header>
 
   <main>
@@ -18,65 +23,28 @@
       <div class="card-head">
         
         <div>
-          <h1>Інформаційний ресурс</h1>
+          <h1 id="item-title">Інформаційний ресурс</h1>
         </div>
       </div>
       <div class="content">
         
         <section>
-            <div class="cover" role="img" >КАРТКА<br>ЕЛЕМЕНТА</div>
+            <div class="cover" id="item-cover" role="img">КАРТКА<br>ЕЛЕМЕНТА</div>
         </section>
         <aside id="details">
           <h2>Характеристики</h2>
           <dl class="details">
-            <div class="detail"><dt>Ідентифікатор</dt><dd>LIB-0001</dd></div>
-            <div class="detail"><dt>Автор</dt><dd>Адміністратор</dd></div>
-            <div class="detail"><dt>Дата створення</dt><dd>12.03.2024</dd></div>
-            <div class="detail"><dt>Оновлено</dt><dd>18.06.2024</dd></div>
-            <div class="detail"><dt>Формат</dt><dd>HTML</dd></div>
-            <div class="detail"><dt>Статус</dt><dd>Опубліковано</dd></div>
-          <div class="detail"><dt>Жанри</dt><dd><div class="tags"><span class="tag">Освіта</span><span class="tag">Довідник</span><span class="tag">Актуальний</span></div></dd></div></dl>
+            <div class="detail"><dt>Ідентифікатор</dt><dd id="item-id">—</dd></div>
+            <div class="detail"><dt>Автор</dt><dd id="item-author">—</dd></div>
+            <div class="detail"><dt>Дата створення</dt><dd id="item-date">—</dd></div>
+          <div class="detail"><dt>Жанри</dt><dd><div class="tags" id="item-genres"></div></dd></div></dl>
         </aside>
       </div>
         <div>
         <h2>Опис</h2>
-        <p >Цей елемент містить структуровану інформацію для швидкого пошуку, перегляду та повторного використання. Тут можна розмістити повний текст опису, додаткові відомості, посилання на пов’язані матеріали й інструкції для користувача.</p>
+        <p id="item-description">Дані завантажуються з ASP.NET API.</p>
         </div>
     
-      <article class="card">      
-          <h2>Схожа література</h2>
-          <div class="container">
-              <div class="card">
-                <h2>Про систему</h2>
-                <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
-              </div>
-              <div class="card">
-                <h2>Про систему</h2>
-                <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
-              </div>
-              <div class="card">
-                <h2>Про систему</h2>
-                <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
-              </div>
-              <div class="card">
-                <h2>Про систему</h2>
-                <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
-              </div>
-              <div class="card">
-                <h2>Про систему</h2>
-                <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
-              </div>
-              <div class="card">
-                <h2>Про систему</h2>
-                <p>Ця система призначена для управління інформацією про бібліотеки та їх ресурси.</p>
-              </div>
-              <div class="card">
-                <h2>Автор</h2>
-                <p>Ім'я автора: Іван Іваненко</p>
-                <p>Контактна інформація:</p>    
-              </div>        
-        </div>
-      </article>
     </article>
   
     <footer>
@@ -84,5 +52,63 @@
     </footer>
   </main>
 </body>
-<script src="script.js" defer></script>
+<script src="../script.js" defer></script>
+<script>
+  const apiBaseUrl = "http://localhost:5000/api";
+  const id = new URLSearchParams(window.location.search).get("id");
+
+  function authorName(author) {
+    if (!author) return "Автор не вказаний";
+    if (typeof author === "string") return author;
+    const first = author.firstName ?? author.first_name ?? author.name ?? "";
+    const last = author.lastName ?? author.last_name ?? author.surname ?? "";
+    const patronymic = author.patronymic ?? author.middleName ?? "";
+    return [first, last, patronymic].filter(Boolean).join(" ").trim() || "Автор не вказаний";
+  }
+
+  async function loadItem() {
+    if (!id) {
+      document.querySelector("#item-description").textContent = "Ідентифікатор літератури не передано.";
+      return;
+    }
+    try {
+      const endpoints = ["/Literatures", "/literatures", "/Literature", "/literature"];
+      let literature;
+      for (const endpoint of endpoints) {
+        const response = await fetch(apiBaseUrl + endpoint);
+        if (!response.ok) continue;
+        const data = await response.json();
+        const list = Array.isArray(data) ? data : data.$values;
+        if (Array.isArray(list)) {
+          literature = list.find((item, index) => String(item.id ?? index) === id);
+        }
+        if (literature) break;
+      }
+      if (!literature) throw new Error("Літературу не знайдено.");
+
+      const title = literature.title ?? literature.name ?? "Без назви";
+      const genres = literature.genres ?? literature.genre ?? [];
+      const genreList = Array.isArray(genres) ? genres : [genres];
+      const authors = literature.authors?.length
+        ? literature.authors.map(authorName).join(", ")
+        : authorName(literature.author);
+      const date = literature.createdAt ?? literature.created_at ?? literature.publicationDate ?? literature.year ?? "Невідомо";
+
+      document.querySelector("#item-title").textContent = title;
+      document.querySelector("#item-cover").innerHTML = title;
+      document.querySelector("#item-id").textContent = literature.id ?? id;
+      document.querySelector("#item-author").textContent = authors;
+      document.querySelector("#item-date").textContent = date;
+      document.querySelector("#item-description").textContent = literature.description ?? literature.descriptionUA ?? "Опис відсутній.";
+      document.querySelector("#item-genres").innerHTML = genreList
+        .map((genre) => `<span class="tag">${genre.title ?? genre.name ?? genre}</span>`)
+        .join("");
+      document.title = `${title} — Інформаційна бібліотека`;
+    } catch (error) {
+      document.querySelector("#item-description").textContent = error.message;
+    }
+  }
+
+  loadItem();
+</script>
 </html>
