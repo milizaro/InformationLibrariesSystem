@@ -22,7 +22,7 @@ public class AuthController(LibrariesSystemDbContext db, IConfiguration config, 
         if (await db.Users.AnyAsync(x => x.UserName == username))
             return Conflict("Користувач із таким логіном вже існує.");
 
-        var user = new AppUser { UserName = username };
+        var user = new AppUser { UserName = username, Role = "User" };
         user.PasswordHash = hasher.HashPassword(user, request.Password);
         db.Users.Add(user);
         await db.SaveChangesAsync();
@@ -46,7 +46,8 @@ public class AuthController(LibrariesSystemDbContext db, IConfiguration config, 
         var claims = new[]
         {
             new Claim(ClaimTypes.NameIdentifier, user.AppUserId.ToString()),
-            new Claim(ClaimTypes.Name, user.UserName)
+            new Claim(ClaimTypes.Name, user.UserName),
+            new Claim(ClaimTypes.Role, user.Role)
         };
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

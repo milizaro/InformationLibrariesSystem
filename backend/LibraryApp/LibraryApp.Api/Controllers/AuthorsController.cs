@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LibrariesSystem.Api.Controllers;
 
-[ApiController, Authorize]
+[ApiController]
 [Route("api/authors")]
 public class AuthorsController(LibrariesSystemDbContext db) : ControllerBase
 {
@@ -15,10 +15,12 @@ public class AuthorsController(LibrariesSystemDbContext db) : ControllerBase
     private static AuthorDto ToDto(Author a) => new(a.FirstName, a.LastName, a.MiddleName);
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<IEnumerable<AuthorDto>>> GetAll() =>
         Ok((await db.Authors.AsNoTracking().ToListAsync()).Select(ToDto));
 
     [HttpGet("{fullName}")]
+    [AllowAnonymous]
     public async Task<ActionResult<AuthorDto>> Get(string fullName)
     {
         var a = await db.Authors.AsNoTracking().FirstOrDefaultAsync(x =>
@@ -27,6 +29,7 @@ public class AuthorsController(LibrariesSystemDbContext db) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,Librarian")]
     public async Task<ActionResult<AuthorDto>> Create(AuthorRequest request)
     {
         var a = new Author { FirstName = request.FirstName.Trim(), LastName = request.LastName.Trim(), MiddleName = request.MiddleName?.Trim() };
@@ -37,6 +40,7 @@ public class AuthorsController(LibrariesSystemDbContext db) : ControllerBase
     }
 
     [HttpPut("{fullName}")]
+    [Authorize(Roles = "Admin,Librarian")]
     public async Task<IActionResult> Update(string fullName, AuthorRequest request)
     {
         var a = await db.Authors.FirstOrDefaultAsync(x =>
@@ -47,6 +51,7 @@ public class AuthorsController(LibrariesSystemDbContext db) : ControllerBase
     }
 
     [HttpDelete("{fullName}")]
+    [Authorize(Roles = "Admin,Librarian")]
     public async Task<IActionResult> Delete(string fullName)
     {
         var a = await db.Authors.FirstOrDefaultAsync(x =>

@@ -13,6 +13,7 @@ public class LibrariesSystemDbContext(DbContextOptions<LibrariesSystemDbContext>
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Author>().Property(x => x.AuthorId).HasColumnName("Id");
         modelBuilder.Entity<Author>().Property(x => x.FirstName).HasMaxLength(100).IsRequired();
         modelBuilder.Entity<Author>().Property(x => x.LastName).HasMaxLength(100).IsRequired();
         modelBuilder.Entity<Author>().Property(x => x.MiddleName).HasMaxLength(100);
@@ -27,5 +28,6 @@ public class LibrariesSystemDbContext(DbContextOptions<LibrariesSystemDbContext>
         modelBuilder.Entity<AppUser>().Property(x => x.UserName).HasMaxLength(100).IsRequired();
         modelBuilder.Entity<AppUser>().HasIndex(x => x.UserName).IsUnique();
         modelBuilder.Entity<AppUser>().Property(x => x.PasswordHash).IsRequired();
+        modelBuilder.Entity<AppUser>().Property(x => x.Role).HasMaxLength(20).IsRequired();
     }
 }

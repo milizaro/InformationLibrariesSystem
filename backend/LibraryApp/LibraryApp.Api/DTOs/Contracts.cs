@@ -9,7 +9,7 @@ public record GenreDto(string Name);
 public record GenreRequest([Required, StringLength(100)] string Name);
 
 // API uses author/genre names; database IDs remain internal.
-public record LiteratureDto(string Title, string? Description, string Author, IReadOnlyList<string> Genres);
+public record LiteratureDto(int Id, string Title, string? Description, string Author, IReadOnlyList<string> Genres);
 public record LiteratureRequest([Required, StringLength(250)] string Title,
     string? Description, [Required] string Author, [Required] List<string> Genres);
 public record RegisterRequest([Required, StringLength(100)] string UserName,

@@ -7,12 +7,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LibrariesSystem.Api.Controllers;
 
-[ApiController, Authorize]
+[ApiController]
 [Route("api/literature")]
 public class LiteratureController(LibrariesSystemDbContext db) : ControllerBase
 {
     private static LiteratureDto ToDto(Literature x) => new(
-        x.Title, x.Description, FullName(x.Author),
+        x.Id, x.Title, x.Description, FullName(x.Author),
         x.LiteratureGenres.Select(g => g.Genre.Name).OrderBy(n => n).ToList());
 
     private static string FullName(Author a) =>
@@ -22,10 +22,12 @@ public class LiteratureController(LibrariesSystemDbContext db) : ControllerBase
         .Include(x => x.Author).Include(x => x.LiteratureGenres).ThenInclude(x => x.Genre);
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<IEnumerable<LiteratureDto>>> GetAll() =>
         Ok((await WithDetails().AsNoTracking().ToListAsync()).Select(ToDto));
 
     [HttpGet("{title}")]
+    [AllowAnonymous]
     public async Task<ActionResult<LiteratureDto>> GetByTitle(string title)
     {
         var item = await WithDetails().AsNoTracking().FirstOrDefaultAsync(x => x.Title == title);
@@ -33,6 +35,7 @@ public class LiteratureController(LibrariesSystemDbContext db) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,Librarian")]
     public async Task<ActionResult<LiteratureDto>> Create(LiteratureRequest request)
     {
         var author = await FindAuthor(request.Author);
@@ -45,15 +48,16 @@ public class LiteratureController(LibrariesSystemDbContext db) : ControllerBase
         var item = new Literature {
             Title = request.Title.Trim(), Description = request.Description,
             AuthorId = author.AuthorId,
-            LiteratureGenres = genres.Select(g => new LiteratureGenre { GenreId = g.GenreId }).ToList()
+            LiteratureGenres = genres.Select(g => new LiteratureGenre { GenreId = g.Id }).ToList()
         };
         db.Literature.Add(item);
         await db.SaveChangesAsync();
-        var saved = await WithDetails().AsNoTracking().FirstAsync(x => x.LiteratureId == item.LiteratureId);
+        var saved = await WithDetails().AsNoTracking().FirstAsync(x => x.Id == item.Id);
         return CreatedAtAction(nameof(GetByTitle), new { title = saved.Title }, ToDto(saved));
     }
 
     [HttpPut("{title}")]
+    [Authorize(Roles = "Admin,Librarian")]
     public async Task<IActionResult> Update(string title, LiteratureRequest request)
     {
         var item = await db.Literature.Include(x => x.LiteratureGenres)
@@ -72,13 +76,14 @@ public class LiteratureController(LibrariesSystemDbContext db) : ControllerBase
         item.AuthorId = author.AuthorId;
         db.LiteratureGenres.RemoveRange(item.LiteratureGenres);
         item.LiteratureGenres = genres.Select(g => new LiteratureGenre {
-            LiteratureId = item.LiteratureId, GenreId = g.GenreId
+            LiteratureId = item.Id, GenreId = g.Id
         }).ToList();
         await db.SaveChangesAsync();
         return NoContent();
     }
 
     [HttpDelete("{title}")]
+    [Authorize(Roles = "Admin,Librarian")]
     public async Task<IActionResult> Delete(string title)
     {
         var item = await db.Literature.FirstOrDefaultAsync(x => x.Title == title);

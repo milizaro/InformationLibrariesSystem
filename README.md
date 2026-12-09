@@ -1,5 +1,36 @@
 # InformationLibrariesSystem
-Курсовий проєкт для університету
+
+Курсовий проєкт для університету.
+
+## Технології
+
+- Frontend: React 19, TypeScript, Vite.
+- Backend: ASP.NET Core 8, Entity Framework Core, SQL Server.
+- Автентифікація: JWT Bearer; паролі хешуються `IPasswordHasher<AppUser>`.
+
+## Запуск backend
+
+```powershell
+cd backend\LibraryApp
+dotnet restore
+$env:Jwt__Key = "<random-secret-at-least-32-bytes>"
+dotnet run --project LibraryApp.Api
+```
+
+Backend очікує SQL Server і рядок підключення `ConnectionStrings:DefaultConnection`.
+JWT-секрет задається через змінну середовища `Jwt__Key`, а не зберігається в репозиторії.
+Для нової порожньої бази застосуйте міграції: `dotnet ef database update --project LibraryApp.Api`.
+Не запускайте цю команду для наявної бази без перевірки: поточна локальна схема не має `__EFMigrationsHistory`, а EF бачить початкову міграцію як незастосовану. Спочатку потрібно окремо узгодити baseline міграцій зі схемою; таблиці та дані тут не змінювалися.
+
+## Запуск frontend
+
+```powershell
+cd frontend\information-libraries-system
+npm install
+npm run dev
+```
+
+У режимі розробки Vite передає `/api` на `http://localhost:5000`. Для іншого API origin задайте необов'язкову змінну `VITE_API_BASE_URL`.
 
 Данний проєкт має на меті створити інформаційний ресурс для ознайомлення з літературою, наявної в бібліотеці/ках, зареєстрованих в системі. Бібліотекарям надається можливість редагувати зміст літератури в системі та її статусу.
 Цей проєкт надасть:

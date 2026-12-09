@@ -21,7 +21,7 @@ type Literature = {
   name?: string
   author?: Author | string
   authors?: Author[]
-  genres?: Genre[]
+  genres?: (Genre | string)[]
   genre?: Genre | Genre[]
   createdAt?: string
   created_at?: string
@@ -29,7 +29,7 @@ type Literature = {
   year?: number
 }
 
-const apiBaseUrl = 'http://localhost:5000/'
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? ''
 
 function getAuthorName(author: Author | string | undefined) {
   if (!author) return 'Автор не вказаний'
@@ -46,7 +46,8 @@ function getGenres(literature: Literature) {
   return source ? [source] : []
 }
 
-function genreName(genre: Genre) {
+function genreName(genre: Genre | string) {
+  if (typeof genre === 'string') return genre
   return genre.title ?? genre.name ?? String(genre.id ?? '')
 }
 
@@ -59,7 +60,7 @@ function getCreatedDate(literature: Literature) {
 }
 
 function App() {
-  const [isDarkTheme, setIsDarkTheme] = useState(false)
+  const [isDarkTheme, setIsDarkTheme] = useState(() => localStorage.getItem('theme') === 'dark')
   const [literatures, setLiteratures] = useState<Literature[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -71,32 +72,18 @@ function App() {
   const [yearTo, setYearTo] = useState('')
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme')
-    const dark = savedTheme === 'dark'
-    setIsDarkTheme(dark)
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-  }, [])
+    document.documentElement.dataset.theme = isDarkTheme ? 'dark' : 'light'
+  }, [isDarkTheme])
 
   useEffect(() => {
     const controller = new AbortController()
 
     async function loadLiteratures() {
       setLoading(true)
-      new Promise(r => setTimeout(r, 10000));
       setError('')
       try {
-        const endpoints = ['/Literatures', '/literatures', '/Literature', '/literature']
-        let response: Response | undefined
-        let lastStatus = 0
-        for (const endpoint of endpoints) {
-          const candidate = await fetch(`${apiBaseUrl}${endpoint}`, { signal: controller.signal })
-          lastStatus = candidate.status
-          if (candidate.ok) {
-            response = candidate
-            break
-          }
-        }
-        if (!response) throw new Error(lastStatus ? `Сервер повернув помилку ${lastStatus}` : 'Не вдалося підключитися до API')
+        const response = await fetch(`${apiBaseUrl}/api/literature`, { signal: controller.signal })
+        if (!response.ok) throw new Error(`Сервер повернув помилку ${response.status}`)
         const data: unknown = await response.json()
         const list = Array.isArray(data) ? data : (data as { $values?: unknown[] }).$values
         setLiteratures(Array.isArray(list) ? (list as Literature[]) : [])
@@ -139,7 +126,6 @@ function App() {
   function toggleTheme() {
     const dark = !isDarkTheme
     setIsDarkTheme(dark)
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     localStorage.setItem('theme', dark ? 'dark' : 'light')
   }
 
@@ -193,7 +179,7 @@ function App() {
 
       <main>
         {loading && <p className="status-message" role="status">Завантаження літератури...</p>}
-        {!loading && error && <p className="status-message error" role="alert">Помилка: {error}. Перевірте налаштування VITE_API_BASE_URL.</p>}
+        {!loading && error && <p className="status-message error" role="alert">Помилка: {error}. Перевірте адресу API та чи запущений backend.</p>}
         {!loading && !error && filteredLiteratures.length === 0 && <p className="status-message">Літературу за вибраними фільтрами не знайдено.</p>}
         <div className="container literature-grid">
           {filteredLiteratures.map((item, index) => {

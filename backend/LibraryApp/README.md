@@ -4,21 +4,22 @@
 
 ## Setup
 1. Install .NET 8 SDK and SQL Server 2019.
-2. Edit `LibraryApp.Api/appsettings.json`: set the SQL connection string, a random JWT key of at least 32 bytes, and your exact React origin(s).
+2. Configure the SQL connection string and exact React origin(s). Set the JWT signing key through user secrets or the `Jwt__Key` environment variable (at least 32 bytes); do not store a real key in `appsettings.json`.
 3. From this folder:
    ```bash
    dotnet restore
-   dotnet tool install --global dotnet-ef --version 8.0.0
-   dotnet ef migrations add InitialCreate --project LibraryApp.Api
    dotnet ef database update --project LibraryApp.Api
    dotnet run --project LibraryApp.Api
    ```
+   Run `database update` only against a new, empty database.
 4. Open the Swagger URL printed by `dotnet run`.
+
+The repository already contains an initial migration. The existing `LibrariesSystemDB` schema has no `__EFMigrationsHistory`, while EF reports that initial migration as pending. Do not run `dotnet ef database update` on that database until a baseline/reconciliation migration has been prepared and reviewed; the existing tables and data are preserved.
 
 ## Auth
 - `POST /api/auth/register` with `{ "userName": "reader", "password": "StrongPassword1!" }`
 - `POST /api/auth/login` with same shape; response includes `accessToken`.
-- Send `Authorization: Bearer <accessToken>` for all `/api/literature`, `/api/authors`, and `/api/genres` endpoints.
+- GET endpoints are public. Send `Authorization: Bearer <accessToken>` for POST, PUT, and DELETE endpoints.
 - Registration is open in this starter. For a deployed system, consider restricting account creation or adding roles/admin approval.
 
 ## Literature request uses names, not IDs
