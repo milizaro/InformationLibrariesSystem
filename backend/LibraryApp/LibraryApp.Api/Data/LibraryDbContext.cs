@@ -1,9 +1,9 @@
-using LibraryApp.Api.Models;
+using LibrariesSystem.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace LibraryApp.Api.Data;
+namespace LibrariesSystem.Api.Data;
 
-public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbContext(options)
+public class LibrariesSystemDbContext(DbContextOptions<LibrariesSystemDbContext> options) : DbContext(options)
 {
     public DbSet<Author> Authors => Set<Author>();
     public DbSet<Genre> Genres => Set<Genre>();

@@ -1,8 +1,8 @@
-namespace LibraryApp.Api.Models;
+namespace LibrariesSystem.Api.Models;
 
 public class Literature
 {
-    public int LiteratureId { get; set; }
+    public int Id { get; set; }
     public string Title { get; set; } = "";
     public string? Description { get; set; }
     public int AuthorId { get; set; }

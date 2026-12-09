@@ -1,19 +1,19 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using LibraryApp.Api.Data;
-using LibraryApp.Api.DTOs;
-using LibraryApp.Api.Models;
+using LibrariesSystem.Api.Data;
+using LibrariesSystem.Api.DTOs;
+using LibrariesSystem.Api.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
-namespace LibraryApp.Api.Controllers;
+namespace LibrariesSystem.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(LibraryDbContext db, IConfiguration config, IPasswordHasher<AppUser> hasher) : ControllerBase
+public class AuthController(LibrariesSystemDbContext db, IConfiguration config, IPasswordHasher<AppUser> hasher) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request)

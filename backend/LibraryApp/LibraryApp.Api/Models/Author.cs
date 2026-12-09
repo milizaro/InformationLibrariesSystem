@@ -1,4 +1,4 @@
-namespace LibraryApp.Api.Models;
+namespace LibrariesSystem.Api.Models;
 
 public class Author
 {

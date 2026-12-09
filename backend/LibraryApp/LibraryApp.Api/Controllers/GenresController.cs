@@ -1,15 +1,15 @@
-using LibraryApp.Api.Data;
-using LibraryApp.Api.DTOs;
-using LibraryApp.Api.Models;
+using LibrariesSystem.Api.Data;
+using LibrariesSystem.Api.DTOs;
+using LibrariesSystem.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace LibraryApp.Api.Controllers;
+namespace LibrariesSystem.Api.Controllers;
 
 [ApiController, Authorize]
 [Route("api/genres")]
-public class GenresController(LibraryDbContext db) : ControllerBase
+public class GenresController(LibrariesSystemDbContext db) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<GenreDto>>> GetAll() =>

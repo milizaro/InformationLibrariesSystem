@@ -1,15 +1,15 @@
-using LibraryApp.Api.Data;
-using LibraryApp.Api.DTOs;
-using LibraryApp.Api.Models;
+using LibrariesSystem.Api.Data;
+using LibrariesSystem.Api.DTOs;
+using LibrariesSystem.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace LibraryApp.Api.Controllers;
+namespace LibrariesSystem.Api.Controllers;
 
 [ApiController, Authorize]
 [Route("api/authors")]
-public class AuthorsController(LibraryDbContext db) : ControllerBase
+public class AuthorsController(LibrariesSystemDbContext db) : ControllerBase
 {
     private static string FullName(Author a) => string.Join(" ", new[] { a.FirstName, a.MiddleName, a.LastName }.Where(s => !string.IsNullOrWhiteSpace(s)));
     private static AuthorDto ToDto(Author a) => new(a.FirstName, a.LastName, a.MiddleName);

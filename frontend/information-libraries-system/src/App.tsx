@@ -29,7 +29,7 @@ type Literature = {
   year?: number
 }
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api'
+const apiBaseUrl = 'http://localhost:5000/'
 
 function getAuthorName(author: Author | string | undefined) {
   if (!author) return 'Автор не вказаний'
@@ -82,6 +82,7 @@ function App() {
 
     async function loadLiteratures() {
       setLoading(true)
+      new Promise(r => setTimeout(r, 10000));
       setError('')
       try {
         const endpoints = ['/Literatures', '/literatures', '/Literature', '/literature']
@@ -223,3 +224,4 @@ function App() {
 }
 
 export default App
+

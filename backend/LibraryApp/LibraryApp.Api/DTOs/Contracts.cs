@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace LibraryApp.Api.DTOs;
+namespace LibrariesSystem.Api.DTOs;
 
 public record AuthorDto(string FirstName, string LastName, string? MiddleName);
 public record AuthorRequest([Required, StringLength(100)] string FirstName,
