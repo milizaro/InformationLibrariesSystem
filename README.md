@@ -1,74 +1,60 @@
 # InformationLibrariesSystem
 
-Курсовий проєкт для університету.
+Курсова інформаційна система для перегляду й пошуку літератури.
 
-## Технології
+## Технологічний стек
 
 - Frontend: React 19, TypeScript, Vite.
-- Backend: ASP.NET Core 8, Entity Framework Core, SQL Server.
-- Автентифікація: JWT Bearer; паролі хешуються `IPasswordHasher<AppUser>`.
+- Backend: ASP.NET Core 8 MVC Web API, Entity Framework Core 8.
+- Database: SQL Server.
+- Authentication: JWT Bearer; паролі зберігаються як хеші через ASP.NET Core Identity PasswordHasher.
+
+Node.js потрібен для інструментів frontend; backend працює на .NET, не на Express.
 
 ## Запуск backend
 
+Потрібні .NET 8 SDK і SQL Server. Налаштуйте `ConnectionStrings:DefaultConnection` у локальному `appsettings.json` або через environment variable. Задайте окремий випадковий JWT ключ у PowerShell:
+
 ```powershell
-cd backend\LibraryApp
-dotnet restore
-$env:Jwt__Key = "<random-secret-at-least-32-bytes>"
-dotnet run --project LibraryApp.Api
+cd backend\LibraryApp\LibraryApp.Api
+$env:Jwt__Key = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+dotnet run --urls http://localhost:5000
 ```
 
-Backend очікує SQL Server і рядок підключення `ConnectionStrings:DefaultConnection`.
-JWT-секрет задається через змінну середовища `Jwt__Key`, а не зберігається в репозиторії.
-Для нової порожньої бази застосуйте міграції: `dotnet ef database update --project LibraryApp.Api`.
-Не запускайте цю команду для наявної бази без перевірки: поточна локальна схема не має `__EFMigrationsHistory`, а EF бачить початкову міграцію як незастосовану. Спочатку потрібно окремо узгодити baseline міграцій зі схемою; таблиці та дані тут не змінювалися.
+Для нової порожньої бази задайте той самий ключ і запустіть міграції з каталогу `backend\LibraryApp`:
+
+```powershell
+cd backend\LibraryApp
+$env:Jwt__Key = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+dotnet ef database update --project LibraryApp.Api
+```
+
+Не запускайте міграції на наявній базі, доки не перевірені її схема та `__EFMigrationsHistory`: початкова міграція створює таблиці й не є автоматичним baseline для вже створеної БД. Міграції не виконуються автоматично під час старту застосунку.
 
 ## Запуск frontend
 
 ```powershell
 cd frontend\information-libraries-system
-npm install
+npm ci
 npm run dev
 ```
 
-У режимі розробки Vite передає `/api` на `http://localhost:5000`. Для іншого API origin задайте необов'язкову змінну `VITE_API_BASE_URL`.
+Vite proxy пересилає `/api` до `http://localhost:5000`. Для іншого API задайте `VITE_API_BASE_URL` у локальному `.env.local`.
 
-Данний проєкт має на меті створити інформаційний ресурс для ознайомлення з літературою, наявної в бібліотеці/ках, зареєстрованих в системі. Бібліотекарям надається можливість редагувати зміст літератури в системі та її статусу.
-Цей проєкт надасть:
+Перевірки frontend:
 
--інформацію щодо наявності літератури в бібліотеках, наявних в системі;
+```powershell
+npm run build
+npm run lint
+```
 
--можливість бібліотекарям надавати інформацію щодо літератури в системі, а саме:
+Автоматизованого тестового проєкту чи frontend test script наразі немає.
 
-    * назва
-    * жанр
-    * опис сюжету
-    * розмір літератури(кількість сторінок)
+## Наявні API та функціональність
 
-Попередньо запланові сутності:
+- Публічне читання літератури, авторів і жанрів.
+- Реєстрація та вхід із JWT.
+- Зміни літератури, авторів і жанрів дозволені ролям `Admin` або `Librarian`; реєстрація створює лише `User`, а керування ролями окремим API не реалізовано.
+- Сутності бібліотек, наявності примірників і перевірки доступу бібліотекаря до власної бібліотеки поки відсутні.
 
--користувач - перегляд інформації в системі без можливості редагування даних
-
--бібліотекар - перегляд інформації в системі, можливість редагувати, додавати дані щодо літератури в його бібліотеці
-
--бібліотека - збірка літератури й бібліотекарів, котрі мають до неї доступ
-
--адміністратор - власник системи, можливість редагувати та додавати дані бібліотек, бібліотекарів, літератури
-
-                         План розвитку
-
-1.Створити "скелет" сайту за допомогою HTML та CSS
-
-2.Додати до сайту адаптивність та створити дизайн до нього ж
-
-3.Написати скрипти за допомогою JavaScript, що будуть працювати з серверною частиною проєкту
-
-4.Впровадити React-фреймворк JavaScript в цей проєкт
-
-5.Налаштувати взаємодію з серверною частиною проєкту за допомогою Node.Js
-
-6.Створити бази даних, налаштувати взаємодію з серверною частиною проєкту
-
-7.Налаштувати безпеку та продуктивність проєкту
-
-<br/>
-В цьому проєкті використвується ШІ для написання коду на мові програмування в серверній частині проєкту, в React, в HTML та CSS
+Зберігайте реальні connection strings і JWT ключі поза репозиторієм та не публікуйте їх.

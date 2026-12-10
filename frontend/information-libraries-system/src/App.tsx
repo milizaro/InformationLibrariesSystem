@@ -154,7 +154,7 @@ function App() {
 
       <section className="search-section" aria-labelledby="search-title">
         <h2 id="search-title">Пошук літератури</h2>
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Введіть ключові слова для пошуку" />
+        <input type="search" aria-label="Введіть ключові слова для пошуку" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Введіть ключові слова для пошуку" />
         <details className="advanced-filter">
           <summary>Детальний пошук</summary>
           <label htmlFor="title">Назва</label>

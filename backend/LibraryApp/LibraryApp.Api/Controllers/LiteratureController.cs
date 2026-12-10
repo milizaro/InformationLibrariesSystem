@@ -23,26 +23,26 @@ public class LiteratureController(LibrariesSystemDbContext db) : ControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ActionResult<IEnumerable<LiteratureDto>>> GetAll() =>
-        Ok((await WithDetails().AsNoTracking().ToListAsync()).Select(ToDto));
+    public async Task<ActionResult<IEnumerable<LiteratureDto>>> GetAll(CancellationToken cancellationToken) =>
+        Ok((await WithDetails().AsNoTracking().ToListAsync(cancellationToken)).Select(ToDto));
 
     [HttpGet("{title}")]
     [AllowAnonymous]
-    public async Task<ActionResult<LiteratureDto>> GetByTitle(string title)
+    public async Task<ActionResult<LiteratureDto>> GetByTitle(string title, CancellationToken cancellationToken)
     {
-        var item = await WithDetails().AsNoTracking().FirstOrDefaultAsync(x => x.Title == title);
+        var item = await WithDetails().AsNoTracking().FirstOrDefaultAsync(x => x.Title == title, cancellationToken);
         return item is null ? NotFound() : Ok(ToDto(item));
     }
 
     [HttpPost]
     [Authorize(Roles = "Admin,Librarian")]
-    public async Task<ActionResult<LiteratureDto>> Create(LiteratureRequest request)
+    public async Task<ActionResult<LiteratureDto>> Create(LiteratureRequest request, CancellationToken cancellationToken)
     {
-        var author = await FindAuthor(request.Author);
+        var author = await FindAuthor(request.Author, cancellationToken);
         if (author is null) return BadRequest("Автора не знайдено за повним ім'ям.");
-        var genres = await FindGenres(request.Genres);
+        var genres = await FindGenres(request.Genres, cancellationToken);
         if (genres is null) return BadRequest("Один або декілька жанрів не знайдені.");
-        if (await db.Literature.AnyAsync(x => x.Title == request.Title.Trim()))
+        if (await db.Literature.AnyAsync(x => x.Title == request.Title.Trim(), cancellationToken))
             return Conflict("Література з такою назвою вже існує.");
 
         var item = new Literature {
@@ -51,24 +51,24 @@ public class LiteratureController(LibrariesSystemDbContext db) : ControllerBase
             LiteratureGenres = genres.Select(g => new LiteratureGenre { GenreId = g.Id }).ToList()
         };
         db.Literature.Add(item);
-        await db.SaveChangesAsync();
-        var saved = await WithDetails().AsNoTracking().FirstAsync(x => x.Id == item.Id);
+        await db.SaveChangesAsync(cancellationToken);
+        var saved = await WithDetails().AsNoTracking().FirstAsync(x => x.Id == item.Id, cancellationToken);
         return CreatedAtAction(nameof(GetByTitle), new { title = saved.Title }, ToDto(saved));
     }
 
     [HttpPut("{title}")]
     [Authorize(Roles = "Admin,Librarian")]
-    public async Task<IActionResult> Update(string title, LiteratureRequest request)
+    public async Task<IActionResult> Update(string title, LiteratureRequest request, CancellationToken cancellationToken)
     {
         var item = await db.Literature.Include(x => x.LiteratureGenres)
-            .FirstOrDefaultAsync(x => x.Title == title);
+            .FirstOrDefaultAsync(x => x.Title == title, cancellationToken);
         if (item is null) return NotFound();
-        var author = await FindAuthor(request.Author);
+        var author = await FindAuthor(request.Author, cancellationToken);
         if (author is null) return BadRequest("Автора не знайдено за повним ім'ям.");
-        var genres = await FindGenres(request.Genres);
+        var genres = await FindGenres(request.Genres, cancellationToken);
         if (genres is null) return BadRequest("Один або декілька жанрів не знайдені.");
         var newTitle = request.Title.Trim();
-        if (newTitle != title && await db.Literature.AnyAsync(x => x.Title == newTitle))
+        if (newTitle != title && await db.Literature.AnyAsync(x => x.Title == newTitle, cancellationToken))
             return Conflict("Література з такою назвою вже існує.");
 
         item.Title = newTitle;
@@ -78,35 +78,37 @@ public class LiteratureController(LibrariesSystemDbContext db) : ControllerBase
         item.LiteratureGenres = genres.Select(g => new LiteratureGenre {
             LiteratureId = item.Id, GenreId = g.Id
         }).ToList();
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(cancellationToken);
         return NoContent();
     }
 
     [HttpDelete("{title}")]
     [Authorize(Roles = "Admin,Librarian")]
-    public async Task<IActionResult> Delete(string title)
+    public async Task<IActionResult> Delete(string title, CancellationToken cancellationToken)
     {
-        var item = await db.Literature.FirstOrDefaultAsync(x => x.Title == title);
+        var item = await db.Literature.FirstOrDefaultAsync(x => x.Title == title, cancellationToken);
         if (item is null) return NotFound();
         db.Literature.Remove(item);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(cancellationToken);
         return NoContent();
     }
 
-    private Task<Author?> FindAuthor(string fullName)
+    private Task<Author?> FindAuthor(string fullName, CancellationToken cancellationToken)
     {
         var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length < 2) return Task.FromResult<Author?>(null);
         var first = parts[0];
         var last = parts[^1];
         var middle = parts.Length > 2 ? string.Join(" ", parts.Skip(1).Take(parts.Length - 2)) : null;
-        return db.Authors.FirstOrDefaultAsync(a => a.FirstName == first && a.LastName == last && a.MiddleName == middle);
+        return db.Authors.FirstOrDefaultAsync(
+            a => a.FirstName == first && a.LastName == last && a.MiddleName == middle,
+            cancellationToken);
     }
 
-    private async Task<List<Genre>?> FindGenres(List<string> names)
+    private async Task<List<Genre>?> FindGenres(List<string> names, CancellationToken cancellationToken)
     {
         var normalized = names.Select(x => x.Trim()).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        var found = await db.Genres.Where(g => normalized.Contains(g.Name)).ToListAsync();
+        var found = await db.Genres.Where(g => normalized.Contains(g.Name)).ToListAsync(cancellationToken);
         return found.Count == normalized.Count ? found : null;
     }
 }

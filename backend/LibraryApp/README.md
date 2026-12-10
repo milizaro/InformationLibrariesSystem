@@ -1,39 +1,35 @@
 # LibraryApp ASP.NET Core API
 
-.NET 8 MVC-style Web API, EF Core, SQL Server 2019, JWT bearer auth, CORS.
+.NET 8 MVC Web API, EF Core 8, SQL Server, JWT Bearer authentication, and CORS.
 
 ## Setup
-1. Install .NET 8 SDK and SQL Server 2019.
-2. Configure the SQL connection string and exact React origin(s). Set the JWT signing key through user secrets or the `Jwt__Key` environment variable (at least 32 bytes); do not store a real key in `appsettings.json`.
-3. From this folder:
-   ```bash
+
+1. Install the .NET 8 SDK and SQL Server.
+2. Configure `ConnectionStrings:DefaultConnection` and the allowed frontend origins in a local configuration source.
+3. Set a random JWT signing key of at least 32 bytes using the `Jwt__Key` environment variable; do not store the key in `appsettings.json`.
+4. From this directory, restore and run the API:
+
+   ```powershell
    dotnet restore
-   dotnet ef database update --project LibraryApp.Api
-   dotnet run --project LibraryApp.Api
+   $env:Jwt__Key = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+   dotnet run --project LibraryApp.Api --urls http://localhost:5000
    ```
-   Run `database update` only against a new, empty database.
-4. Open the Swagger URL printed by `dotnet run`.
 
-The repository already contains an initial migration. The existing `LibrariesSystemDB` schema has no `__EFMigrationsHistory`, while EF reports that initial migration as pending. Do not run `dotnet ef database update` on that database until a baseline/reconciliation migration has been prepared and reviewed; the existing tables and data are preserved.
+Apply EF migrations only to a new, empty database:
 
-## Auth
-- `POST /api/auth/register` with `{ "userName": "reader", "password": "StrongPassword1!" }`
-- `POST /api/auth/login` with same shape; response includes `accessToken`.
-- GET endpoints are public. Send `Authorization: Bearer <accessToken>` for POST, PUT, and DELETE endpoints.
-- Registration is open in this starter. For a deployed system, consider restricting account creation or adding roles/admin approval.
-
-## Literature request uses names, not IDs
-```json
-{
-  "title": "Кобзар",
-  "description": "Збірка поетичних творів",
-  "author": "Тарас Шевченко",
-  "genres": ["Поезія", "Класика"]
-}
+```powershell
+$env:Jwt__Key = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+dotnet ef database update --project LibraryApp.Api
 ```
-The API resolves full author name and genre names to internal database keys. Output DTO contains author and genre names. Full author name matching assumes `FirstName MiddleName LastName` with whitespace-separated parts; if duplicate full names are possible, use a distinct author display identifier or require separate name fields.
 
-## Notes
-- Author and genre endpoints also use names in their response DTOs and name-based routes; numeric keys remain internal to the database.
-- CORS is not authentication; JWT protects API endpoints. Use HTTPS and keep the JWT signing key secret.
-- This is a starter project; add production-grade rate limiting, refresh/revocation strategy, logging, and stricter account provisioning as appropriate.
+For an existing database, inspect its schema and migration history first. The initial migration creates tables and is not an automatic baseline for an existing schema. The application does not apply migrations on startup.
+
+## API access
+
+- `POST /api/auth/register` creates a `User`; `POST /api/auth/login` returns a Bearer token.
+- GET literature, authors, and genres endpoints are public.
+- POST, PUT, and DELETE endpoints require the `Admin` or `Librarian` role.
+- There is no API for assigning elevated roles, and no library/ownership model yet.
+- Literature requests resolve authors and genres by name rather than database ID.
+
+No automated API test project is currently configured.

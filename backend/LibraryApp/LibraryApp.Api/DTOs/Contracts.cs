@@ -15,4 +15,4 @@ public record LiteratureRequest([Required, StringLength(250)] string Title,
 public record RegisterRequest([Required, StringLength(100)] string UserName,
     [Required, MinLength(8)] string Password);
 public record LoginRequest([Required] string UserName, [Required] string Password);
-public record AuthResponse(string AccessToken, DateTime ExpiresAtUtc, string TokenType = "Bearer");
+public record AuthResponse(string AccessToken, DateTimeOffset ExpiresAtUtc, string TokenType = "Bearer");
